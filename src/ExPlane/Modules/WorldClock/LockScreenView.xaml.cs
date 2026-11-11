@@ -6,4 +6,11 @@ namespace ExPlane.Modules.WorldClock;
 public partial class LockScreenView : UserControl
 {
     public LockScreenView() => InitializeComponent();
+
+    /// <summary>Buttons shown above "Click to open".</summary>
+    public object? Actions
+    {
+        get => ActionsHost.Content;
+        set => ActionsHost.Content = value;
+    }
 }

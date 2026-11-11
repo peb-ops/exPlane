@@ -16,6 +16,13 @@ public sealed class AppSettings
     /// <summary>Switch to the lock view after this long without using the plane; 0 = never.</summary>
     public int LockAfterSeconds { get; set; } = 60;
     public LauncherSettings Launcher { get; set; } = new();
+    public NotesSettings Notes { get; set; } = new();
+}
+
+/// <summary>The note text itself lives in notes.txt next to settings.json.</summary>
+public sealed class NotesSettings
+{
+    public bool Collapsed { get; set; }
 }
 
 public sealed class LauncherSettings

@@ -7,6 +7,7 @@
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
             <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
         <!-- Local time, phone-lock-screen style -->
@@ -48,7 +49,10 @@
             </ItemsControl>
         </ScrollViewer>
 
-        <TextBlock Grid.Row="2" Text="Click to open" FontSize="11" Foreground="{StaticResource SubtleBrush}"
-                   HorizontalAlignment="Center" Margin="0,8,0,14" />
+        <!-- Buttons supplied by the plane (Windows key, lock); clicking them doesn't open the main view. -->
+        <ContentControl x:Name="ActionsHost" Grid.Row="2" HorizontalAlignment="Center" Margin="0,8,0,0" Cursor="Arrow" />
+
+        <TextBlock Grid.Row="3" Text="Click to open" FontSize="11" Foreground="{StaticResource SubtleBrush}"
+                   HorizontalAlignment="Center" Margin="0,4,0,14" />
     </Grid>
 </UserControl>

@@ -147,7 +147,7 @@
                             <StackPanel>
                                 <Border x:Name="Divider" Height="1" Background="{StaticResource DividerBrush}" />
 
-                                <!-- Header: click to roll up / expand, right-click for group actions. -->
+                                <!-- Header: click to roll up / expand, + to add an item, right-click for group actions. -->
                                 <Grid Height="32" Background="Transparent" Cursor="Hand"
                                       MouseLeftButtonUp="GroupHeader_MouseLeftButtonUp">
                                     <Grid.ColumnDefinitions>
@@ -157,11 +157,11 @@
                                         <ColumnDefinition Width="*" />
                                         <ColumnDefinition Width="Auto" />
                                         <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="Auto" />
                                     </Grid.ColumnDefinitions>
                                     <Grid.ContextMenu>
                                         <ContextMenu>
                                             <MenuItem Header="Open all" Icon="&#xE8A7;" Click="OpenAll_Click" IsEnabled="{Binding CanOpenAll}" />
-                                            <MenuItem Header="Add item…" Icon="&#xE710;" Click="AddItem_Click" IsEnabled="{Binding CanEditItems}" />
                                             <MenuItem Header="Open folder" Icon="&#xE838;" Click="OpenPortalFolder_Click" IsEnabled="{Binding IsPortal}" />
                                             <Separator />
                                             <MenuItem Header="Show as list" IsChecked="{Binding IsListView, Mode=OneWay}" Click="ToggleListView_Click" />
@@ -190,6 +190,9 @@
                                     </Border>
                                     <TextBlock x:Name="Count" Grid.Column="5" Text="{Binding CountText}" FontSize="11"
                                                Foreground="{StaticResource SubtleBrush}" VerticalAlignment="Center" Margin="8,0,16,0" />
+                                    <Button x:Name="AddItemButton" Grid.Column="6" Style="{StaticResource IconButtonStyle}"
+                                            Width="28" Height="28" Margin="-10,0,6,0" Content="&#xE710;" FontSize="11"
+                                            ToolTip="Add item" Click="AddItem_Click" Visibility="Collapsed" />
                                 </Grid>
 
                                 <Grid x:Name="Body" Margin="8,0,8,8">
@@ -228,6 +231,9 @@
                             <DataTrigger Binding="{Binding IsPortal}" Value="True">
                                 <Setter TargetName="PortalGlyph" Property="Visibility" Value="Visible" />
                                 <Setter TargetName="PortalSuffix" Property="Visibility" Value="Visible" />
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding CanEditItems}" Value="True">
+                                <Setter TargetName="AddItemButton" Property="Visibility" Value="Visible" />
                             </DataTrigger>
                             <DataTrigger Binding="{Binding IsEmpty}" Value="True">
                                 <Setter TargetName="EmptyBox" Property="Visibility" Value="Visible" />

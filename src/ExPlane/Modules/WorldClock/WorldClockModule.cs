@@ -20,5 +20,5 @@ public sealed class WorldClockModule : IPlaneModule
     public FrameworkElement View { get; }
 
     /// <summary>Big time, date and timezone rows, shown by the plane while idle.</summary>
-    public FrameworkElement LockView { get; }
+    public LockScreenView LockView { get; }
 }

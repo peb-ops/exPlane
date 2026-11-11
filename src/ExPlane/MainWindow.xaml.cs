@@ -8,6 +8,8 @@ using System.Windows.Media.Animation;
 using System.Windows.Threading;
 using ExPlane.Modules;
 using ExPlane.Modules.Launcher;
+using ExPlane.Modules.Notes;
+using ExPlane.Modules.QuickActions;
 using ExPlane.Modules.WorldClock;
 using ExPlane.Services;
 
@@ -40,13 +42,16 @@ public partial class MainWindow : Window
         _save = save;
         _topmost = topmost;
 
-        // Top to bottom: the launcher fills the plane, the clocks sit underneath as a footer.
+        // Top to bottom: the launcher fills the plane, then notes, the clocks as a footer, quick actions last.
         var clocks = new WorldClockModule(settings, save);
         HostModules(new IPlaneModule[]
         {
             new LauncherModule(settings, save),
+            new NotesModule(settings, save),
             clocks,
+            new QuickActionsModule(),
         });
+        clocks.LockView.Actions = new SystemButtons();
         LockLayer.Child = clocks.LockView;
 
         ApplyBounds(settings.Window);

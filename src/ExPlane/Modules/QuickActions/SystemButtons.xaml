@@ -1,0 +1,11 @@
+<UserControl x:Class="ExPlane.Modules.QuickActions.SystemButtons"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- Windows key toggle and lock; shown in the quick actions strip and on the idle lock view. -->
+    <StackPanel Orientation="Horizontal">
+        <ToggleButton x:Name="WinKeyToggle" Style="{StaticResource IconToggleStyle}" Width="32" Height="32" Padding="3"
+                      Content="&#xE765;" ToolTip="Disable Windows key" Click="WinKey_Click" />
+        <Button Style="{StaticResource IconButtonStyle}" Width="32" Height="32" Padding="3"
+                Content="&#xE72E;" ToolTip="Lock PC (Win+L)" Click="Lock_Click" />
+    </StackPanel>
+</UserControl>

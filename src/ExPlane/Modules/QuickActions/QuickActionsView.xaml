@@ -1,0 +1,19 @@
+<UserControl x:Class="ExPlane.Modules.QuickActions.QuickActionsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:ExPlane.Modules.QuickActions"
+             Background="{StaticResource SurfaceBrush}">
+    <!-- Mute toggle, volume slider and level, then Windows key toggle and lock. The wheel anywhere on the strip nudges the volume. -->
+    <DockPanel Height="38" Margin="6,0,6,0" Background="Transparent" PreviewMouseWheel="Strip_PreviewMouseWheel">
+        <local:SystemButtons DockPanel.Dock="Right" />
+        <Border DockPanel.Dock="Right" Width="1" Height="16" Margin="6,0" Background="{StaticResource StrongBorderBrush}" />
+
+        <Button x:Name="MuteButton" DockPanel.Dock="Left" Style="{StaticResource IconButtonStyle}" Width="32" Height="32"
+                Padding="3" Content="&#xE995;" ToolTip="Mute" Click="Mute_Click" />
+        <TextBlock x:Name="LevelText" DockPanel.Dock="Right" Width="30" TextAlignment="Right" FontSize="12"
+                   Style="{StaticResource NumericTextStyle}" Foreground="{StaticResource MutedBrush}"
+                   VerticalAlignment="Center" />
+        <Slider x:Name="VolumeSlider" Style="{StaticResource VolumeSliderStyle}" Minimum="0" Maximum="100"
+                Margin="4,0,4,0" VerticalAlignment="Center" ToolTip="Volume" ValueChanged="VolumeSlider_ValueChanged" />
+    </DockPanel>
+</UserControl>
