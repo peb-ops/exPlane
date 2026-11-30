@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="exPlane"
         Width="320" Height="560" MinWidth="240" MinHeight="220"
-        WindowStyle="None" ResizeMode="CanResize" ShowInTaskbar="False"
+        WindowStyle="None" ResizeMode="CanResize" Icon="/Assets/exPlane.ico"
         Background="{StaticResource BgBrush}" Foreground="{StaticResource FgBrush}"
         BorderBrush="{StaticResource BorderBrush}" BorderThickness="1"
         FontFamily="{StaticResource UiFont}" FontSize="13">
@@ -44,6 +44,7 @@
                                 <MenuItem Header="After 5 minutes" Tag="300" Click="LockAfterMenuItem_Click" />
                                 <MenuItem Header="Never" Tag="0" Click="LockAfterMenuItem_Click" />
                             </MenuItem>
+                            <MenuItem Header="See-through lock PIN…" Icon="&#xE8D7;" Click="ViewLockPinMenuItem_Click" />
                             <Separator />
                             <MenuItem Header="Hide to tray" Icon="&#xE921;" Click="HideMenuItem_Click" />
                             <Separator />
@@ -51,8 +52,8 @@
                         </ContextMenu>
                     </Button.ContextMenu>
                 </Button>
-                <Button Style="{StaticResource TitleButtonStyle}" Content="&#xE921;" FontSize="11" ToolTip="Hide to tray"
-                        WindowChrome.IsHitTestVisibleInChrome="True" Click="CloseButton_Click" />
+                <Button Style="{StaticResource TitleButtonStyle}" Content="&#xE921;" FontSize="11" ToolTip="Minimize"
+                        WindowChrome.IsHitTestVisibleInChrome="True" Click="MinimizeButton_Click" />
             </StackPanel>
         </Grid>
 

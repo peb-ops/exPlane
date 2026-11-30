@@ -7,5 +7,8 @@
                       Content="&#xE765;" ToolTip="Disable Windows key" Click="WinKey_Click" />
         <Button Style="{StaticResource IconButtonStyle}" Width="32" Height="32" Padding="3"
                 Content="&#xE72E;" ToolTip="Lock PC (Win+L)" Click="Lock_Click" />
+        <Button Style="{StaticResource IconButtonStyle}" Width="32" Height="32" Padding="3"
+                Content="&#xE7B3;" ToolTip="See-through lock — screen stays visible, input blocked until you type your PIN"
+                Click="ViewLock_Click" />
     </StackPanel>
 </UserControl>

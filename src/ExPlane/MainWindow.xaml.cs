@@ -31,6 +31,9 @@ public partial class MainWindow : Window
     private readonly TopmostService _topmost;
     private bool _allowClose;
 
+    /// <summary>On screen: neither hidden to the tray nor minimized to the taskbar.</summary>
+    public bool IsShowing => IsVisible && WindowState != WindowState.Minimized;
+
     /// <summary>"Exit exPlane" in the ⋯ menu; the app decides how to shut down.</summary>
     public event EventHandler? ExitRequested;
 
@@ -41,6 +44,7 @@ public partial class MainWindow : Window
         _settings = settings;
         _save = save;
         _topmost = topmost;
+        ViewLock.Configure(settings, save);
 
         // Top to bottom: the launcher fills the plane, then notes, the clocks as a footer, quick actions last.
         var clocks = new WorldClockModule(settings, save);
@@ -79,7 +83,7 @@ public partial class MainWindow : Window
 
     private void CheckIdle()
     {
-        if (_isLocked || !IsVisible || _settings.LockAfterSeconds <= 0) return;
+        if (_isLocked || !IsShowing || _settings.LockAfterSeconds <= 0) return;
 
         // The pointer resting on the plane, an open dialog/menu, or a rename in progress all mean "in use".
         var busy = IsMouseOver
@@ -146,6 +150,14 @@ public partial class MainWindow : Window
         e.Handled = true; // the unlocking click must not also act on the launcher
     }
 
+    /// <summary>Brings the plane back from the tray or the taskbar.</summary>
+    public void ShowPlane()
+    {
+        if (WindowState == WindowState.Minimized) WindowState = WindowState.Normal;
+        Show();
+        Activate();
+    }
+
     public void HideToTray()
     {
         SetLocked(false, animate: false);
@@ -172,16 +184,12 @@ public partial class MainWindow : Window
 
     protected override void OnStateChanged(EventArgs e)
     {
-        // No maximize (caption double-click) and no minimize (Win+Down): the tray is the "minimized" state.
-        if (WindowState == WindowState.Minimized)
-        {
-            WindowState = WindowState.Normal;
-            HideToTray();
-        }
-        else if (WindowState == WindowState.Maximized)
-        {
-            WindowState = WindowState.Normal;
-        }
+        // No maximize (caption double-click).
+        if (WindowState == WindowState.Maximized) WindowState = WindowState.Normal;
+
+        // Minimizing and restoring both reset to the main view, like hiding to the tray does.
+        SetLocked(false, animate: false);
+        NoteActivity();
         base.OnStateChanged(e);
     }
 
@@ -247,18 +255,23 @@ public partial class MainWindow : Window
     private void CaptureBounds()
     {
         if (ActualWidth <= 0) return;
+        // A minimized window is parked off-screen, so save where it will restore to.
+        var bounds = WindowState == WindowState.Minimized
+            ? RestoreBounds
+            : new Rect(Left, Top, ActualWidth, ActualHeight);
+        if (bounds.IsEmpty) return;
         _settings.Window = new WindowSettings
         {
-            Left = Left,
-            Top = Top,
-            Width = ActualWidth,
-            Height = ActualHeight,
+            Left = bounds.Left,
+            Top = bounds.Top,
+            Width = bounds.Width,
+            Height = bounds.Height,
         };
     }
 
     private void PinButton_Click(object sender, RoutedEventArgs e) => _topmost.Toggle();
 
-    private void CloseButton_Click(object sender, RoutedEventArgs e) => HideToTray();
+    private void MinimizeButton_Click(object sender, RoutedEventArgs e) => WindowState = WindowState.Minimized;
 
     private void MoreButton_Click(object sender, RoutedEventArgs e)
     {
@@ -277,6 +290,8 @@ public partial class MainWindow : Window
     }
 
     private void LockNowMenuItem_Click(object sender, RoutedEventArgs e) => SetLocked(true, animate: true);
+
+    private void ViewLockPinMenuItem_Click(object sender, RoutedEventArgs e) => ViewLock.ChangePin(this);
 
     private void LockAfterMenuItem_Click(object sender, RoutedEventArgs e)
     {

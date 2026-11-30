@@ -1,0 +1,24 @@
+<Window x:Class="ExPlane.Modules.QuickActions.ViewLockBadge"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        WindowStyle="None" AllowsTransparency="True" Background="Transparent" ResizeMode="NoResize"
+        ShowInTaskbar="False" ShowActivated="False" Topmost="True" Focusable="False"
+        SizeToContent="WidthAndHeight" FontFamily="{StaticResource UiFont}" FontSize="13">
+    <!-- Small pill in the corner of the primary screen while the see-through lock is on. -->
+    <Border x:Name="Pill" Margin="12" Padding="14,6,6,6" CornerRadius="19"
+            Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource StrongBorderBrush}" BorderThickness="1">
+        <Border.RenderTransform>
+            <TranslateTransform x:Name="ShakeOffset" />
+        </Border.RenderTransform>
+        <Border.Effect>
+            <DropShadowEffect BlurRadius="12" ShadowDepth="2" Opacity="0.45" />
+        </Border.Effect>
+        <StackPanel Orientation="Horizontal">
+            <TextBlock x:Name="LockIcon" Text="&#xE72E;" FontFamily="{StaticResource IconFont}" FontSize="13"
+                       Foreground="{StaticResource AccentBrush}" VerticalAlignment="Center" />
+            <TextBlock x:Name="BadgeText" Margin="8,0,0,0" Foreground="{StaticResource FgBrush}" VerticalAlignment="Center" />
+            <Button Content="Unlock" Style="{StaticResource PrimaryButtonStyle}" Height="26" Padding="12,0"
+                    Margin="12,0,0,0" VerticalAlignment="Center" Focusable="False" Click="Unlock_Click" />
+        </StackPanel>
+    </Border>
+</Window>

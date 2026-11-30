@@ -10,12 +10,18 @@
     <UseWindowsForms>true</UseWindowsForms>
     <RootNamespace>ExPlane</RootNamespace>
     <AssemblyName>exPlane</AssemblyName>
+    <ApplicationIcon>Assets\exPlane.ico</ApplicationIcon>
   </PropertyGroup>
 
   <ItemGroup>
     <!-- Avoid WPF/WinForms type ambiguities (Application, MessageBox, Point...). -->
     <Using Remove="System.Windows.Forms" />
     <Using Remove="System.Drawing" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Also embedded, for the window and tray icons. -->
+    <Resource Include="Assets\exPlane.ico" />
   </ItemGroup>
 
 </Project>

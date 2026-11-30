@@ -30,4 +30,6 @@ public partial class SystemButtons : UserControl
     }
 
     private void Lock_Click(object sender, RoutedEventArgs e) => LockWorkStation();
+
+    private void ViewLock_Click(object sender, RoutedEventArgs e) => ViewLock.Start(Window.GetWindow(this));
 }

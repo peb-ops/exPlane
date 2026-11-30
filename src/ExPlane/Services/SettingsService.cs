@@ -15,6 +15,8 @@ public sealed class AppSettings
     public bool? Use24HourClock { get; set; }
     /// <summary>Switch to the lock view after this long without using the plane; 0 = never.</summary>
     public int LockAfterSeconds { get; set; } = 60;
+    /// <summary>See-through lock PIN as "salt:hash" (PBKDF2-SHA256, base64); null until one is set.</summary>
+    public string? ViewLockPin { get; set; }
     public LauncherSettings Launcher { get; set; } = new();
     public NotesSettings Notes { get; set; } = new();
 }

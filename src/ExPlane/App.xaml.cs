@@ -62,7 +62,7 @@ public partial class App : Application
         _main.ExitRequested += (_, _) => ExitApp();
 
         _tray = new TrayService(_topmost.IsPinned, _settings.Hotkey);
-        _tray.ShowHideRequested += (_, _) => { if (_main.IsVisible) _main.HideToTray(); else ShowMain(); };
+        _tray.ShowHideRequested += (_, _) => { if (_main.IsShowing) _main.HideToTray(); else ShowMain(); };
         _tray.TogglePinRequested += (_, _) => _topmost.Toggle();
         _tray.ToggleStartupRequested += (_, _) =>
         {
@@ -105,8 +105,8 @@ public partial class App : Application
 
     private void OnHotkey()
     {
-        // From hidden, the hotkey brings the plane back pinned; otherwise it toggles.
-        if (!_main.IsVisible)
+        // From hidden or minimized, the hotkey brings the plane back pinned; otherwise it toggles.
+        if (!_main.IsShowing)
         {
             ShowMain();
             _topmost.Set(true);
@@ -117,11 +117,7 @@ public partial class App : Application
         }
     }
 
-    private void ShowMain()
-    {
-        _main.Show();
-        _main.Activate();
-    }
+    private void ShowMain() => _main.ShowPlane();
 
     private void ExitApp()
     {
