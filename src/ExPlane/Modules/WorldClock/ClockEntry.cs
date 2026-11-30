@@ -85,7 +85,7 @@ public sealed class ClockEntry(TimeZoneInfo? zone, string label) : INotifyProper
     }
 
     /// <summary>"21:52" or "9:52 PM" (AM/PM in the user's language; plain AM/PM if it has none).</summary>
-    private static string FormatTime(DateTime time, bool use24Hour)
+    public static string FormatTime(DateTime time, bool use24Hour)
     {
         var culture = CultureInfo.CurrentCulture;
         if (use24Hour) return time.ToString("HH:mm", culture);

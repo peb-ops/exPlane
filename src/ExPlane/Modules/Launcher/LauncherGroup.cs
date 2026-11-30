@@ -53,6 +53,9 @@ public sealed class LauncherGroup : INotifyPropertyChanged, IDisposable
 
     public event PropertyChangedEventHandler? PropertyChanged;
 
+    /// <summary>The portal's folder changed and its items were read again.</summary>
+    public event EventHandler? PortalReloaded;
+
     public ObservableCollection<LauncherItem> Items { get; } = new();
 
     public string? PortalPath { get; }
@@ -184,6 +187,7 @@ public sealed class LauncherGroup : INotifyPropertyChanged, IDisposable
             }
         }
         OnPropertyChanged(nameof(EmptyHint));
+        PortalReloaded?.Invoke(this, EventArgs.Empty);
     }
 
     private void StartWatching()

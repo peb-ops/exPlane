@@ -19,6 +19,7 @@ public partial class SystemButtons : UserControl
     private void ShowWinKeyState()
     {
         WinKeyToggle.IsChecked = WinKeyBlocker.IsEnabled;
+        WinKeyToggle.Content = WinKeyBlocker.IsEnabled ? "Win key off" : "Win key on";
         WinKeyToggle.ToolTip = WinKeyBlocker.IsEnabled ? "Windows key disabled — click to enable" : "Disable Windows key";
     }
 

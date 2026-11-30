@@ -54,7 +54,7 @@
             </StackPanel>
 
             <Border Margin="0,10,0,0" CornerRadius="6" BorderThickness="1" Padding="4"
-                    BorderBrush="{StaticResource BorderBrush}" Background="{StaticResource BgBrush}">
+                    BorderBrush="{StaticResource StrongBorderBrush}" Background="{StaticResource RaisedBrush}">
                 <ListBox x:Name="ZoneList" DisplayMemberPath="DisplayName" Background="Transparent" BorderThickness="0"
                          Foreground="{StaticResource FgBrush}" ItemContainerStyle="{StaticResource ZoneItemStyle}"
                          ScrollViewer.HorizontalScrollBarVisibility="Disabled"

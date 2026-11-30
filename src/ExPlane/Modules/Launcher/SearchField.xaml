@@ -1,0 +1,31 @@
+<UserControl x:Class="ExPlane.Modules.Launcher.SearchField"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Border Height="44" CornerRadius="8" BorderThickness="1" Background="{StaticResource LauncherBgBrush}" Cursor="IBeam"
+            ToolTip="Just start typing, or press Ctrl+F" MouseLeftButtonDown="Frame_MouseLeftButtonDown">
+        <Border.Style>
+            <Style TargetType="Border">
+                <Setter Property="BorderBrush" Value="{StaticResource StrongBorderBrush}" />
+                <Style.Triggers>
+                    <DataTrigger Binding="{Binding IsKeyboardFocused, ElementName=Box}" Value="True">
+                        <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}" />
+                    </DataTrigger>
+                </Style.Triggers>
+            </Style>
+        </Border.Style>
+        <DockPanel>
+            <TextBlock DockPanel.Dock="Left" Text="&#xE721;" FontFamily="{StaticResource IconFont}" FontSize="15"
+                       Foreground="{StaticResource SubtleBrush}" VerticalAlignment="Center" Margin="12,0,8,0" />
+            <Button x:Name="ClearButton" DockPanel.Dock="Right" Style="{StaticResource IconButtonStyle}" FontSize="10"
+                    Content="&#xE711;" ToolTip="Clear search (Esc)" AutomationProperties.Name="Clear search" Visibility="Collapsed" />
+            <Grid>
+                <TextBlock x:Name="Hint" Text="Search launcher" FontSize="14" Foreground="{StaticResource SubtleBrush}"
+                           TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Margin="3,0,0,0" IsHitTestVisible="False" />
+                <TextBox x:Name="Box" FontSize="14" Background="Transparent" BorderThickness="0" Padding="0"
+                         Foreground="{StaticResource FgBrush}" CaretBrush="{StaticResource FgBrush}"
+                         SelectionBrush="{StaticResource AccentBrush}" VerticalContentAlignment="Center"
+                         AutomationProperties.Name="Search the launcher" TextChanged="Box_TextChanged" />
+            </Grid>
+        </DockPanel>
+    </Border>
+</UserControl>

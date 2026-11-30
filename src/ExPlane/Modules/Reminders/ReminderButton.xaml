@@ -1,0 +1,36 @@
+<UserControl x:Class="ExPlane.Modules.Reminders.ReminderButton"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid>
+        <ToggleButton x:Name="OtherButton" Style="{StaticResource SoftButtonStyle}" Content="Other"
+                      ToolTip="Any time, or a reminder" AutomationProperties.Name="Add another timer or reminder" />
+
+        <Popup x:Name="Panel" PlacementTarget="{Binding ElementName=OtherButton}" Placement="Bottom" VerticalOffset="4" StaysOpen="False"
+               AllowsTransparency="True" IsOpen="{Binding IsChecked, ElementName=OtherButton}"
+               Opened="Panel_Opened" Closed="Panel_Closed">
+            <Border x:Name="PanelContent" Width="270" Padding="12" CornerRadius="8" Background="{StaticResource RaisedBrush}"
+                    BorderBrush="{StaticResource StrongBorderBrush}" BorderThickness="1"
+                    TextElement.Foreground="{StaticResource FgBrush}" TextElement.FontFamily="{StaticResource UiFont}">
+                <StackPanel>
+                    <TextBlock Text="Start a timer" FontSize="12" Foreground="{StaticResource MutedBrush}" />
+                    <UniformGrid Rows="1" Margin="-4,4,-4,10">
+                        <Button Style="{StaticResource LinkButtonStyle}" Content="5 min" Tag="5" Click="Preset_Click" />
+                        <Button Style="{StaticResource LinkButtonStyle}" Content="15 min" Tag="15" Click="Preset_Click" />
+                        <Button Style="{StaticResource LinkButtonStyle}" Content="25 min" Tag="25" Click="Preset_Click" />
+                        <Button Style="{StaticResource LinkButtonStyle}" Content="60 min" Tag="60" Click="Preset_Click" />
+                    </UniformGrid>
+                    <TextBlock Text="Or type a time, then what it's for" FontSize="12"
+                               Foreground="{StaticResource MutedBrush}" Margin="0,0,0,6" />
+                    <DockPanel>
+                        <Button x:Name="AddButton" DockPanel.Dock="Right" Style="{StaticResource PrimaryButtonStyle}" MinWidth="0"
+                                Content="Add" Margin="8,0,0,0" IsEnabled="False" Opacity="0.5" Click="Add_Click" />
+                        <TextBox x:Name="EntryBox" Style="{StaticResource InputStyle}" MaxLength="120" FontSize="13"
+                                 AutomationProperties.Name="Timer or reminder"
+                                 TextChanged="EntryBox_TextChanged" KeyDown="EntryBox_KeyDown" />
+                    </DockPanel>
+                    <TextBlock x:Name="PreviewText" FontSize="11.5" TextWrapping="Wrap" MinHeight="32" Margin="0,8,0,0" />
+                </StackPanel>
+            </Border>
+        </Popup>
+    </Grid>
+</UserControl>

@@ -1,5 +1,3 @@
-using System.Diagnostics;
-using System.IO;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
@@ -19,12 +17,22 @@ public sealed class AppSettings
     public string? ViewLockPin { get; set; }
     public LauncherSettings Launcher { get; set; } = new();
     public NotesSettings Notes { get; set; } = new();
+    /// <summary>Width of the clocks, timers and notes column, as last dragged; null = default.</summary>
+    public double? SideWidth { get; set; }
 }
 
-/// <summary>The note text itself lives in notes.txt next to settings.json.</summary>
+/// <summary>The text of each note lives in its own file: notes\&lt;id&gt;.txt in the data folder.</summary>
 public sealed class NotesSettings
 {
-    public bool Collapsed { get; set; }
+    /// <summary>Id of the tab being shown.</summary>
+    public string? ActiveTab { get; set; }
+    public List<NoteTabSettings> Tabs { get; set; } = new();
+}
+
+public sealed class NoteTabSettings
+{
+    public string Id { get; set; } = "";
+    public string Name { get; set; } = "";
 }
 
 public sealed class LauncherSettings
@@ -67,9 +75,11 @@ public sealed class ClockSettings
     public string Label { get; set; } = "";
 }
 
-/// <summary>Reads and writes %APPDATA%\exPlane\settings.json.</summary>
+/// <summary>Reads and writes settings.json in the data folder.</summary>
 public sealed class SettingsService
 {
+    public const string FileName = "settings.json";
+
     private static readonly JsonSerializerOptions JsonOptions = new()
     {
         PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
@@ -77,36 +87,20 @@ public sealed class SettingsService
         DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
     };
 
-    public string FilePath { get; } = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "exPlane", "settings.json");
+    public AppSettings Load() => DataStore.Load(FileName, Parse) ?? new AppSettings();
 
-    public AppSettings Load()
-    {
-        try
-        {
-            if (File.Exists(FilePath))
-                return JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(FilePath), JsonOptions) ?? new AppSettings();
-        }
-        catch (Exception ex) when (ex is IOException or JsonException or UnauthorizedAccessException)
-        {
-            Debug.WriteLine($"exPlane: failed to load settings, using defaults: {ex.Message}");
-        }
-        return new AppSettings();
-    }
+    /// <summary>False if it couldn't be saved.</summary>
+    public bool Save(AppSettings settings) => DataStore.Write(FileName, JsonSerializer.Serialize(settings, JsonOptions));
 
-    public void Save(AppSettings settings)
+    /// <summary>Throws <see cref="JsonException"/> if damaged, including nulls where the app needs a value.</summary>
+    public static AppSettings Parse(string json)
     {
-        try
-        {
-            Directory.CreateDirectory(Path.GetDirectoryName(FilePath)!);
-            // Write-then-replace so a crash mid-write can't leave a truncated file.
-            var temp = FilePath + ".tmp";
-            File.WriteAllText(temp, JsonSerializer.Serialize(settings, JsonOptions));
-            File.Move(temp, FilePath, overwrite: true);
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-        {
-            Debug.WriteLine($"exPlane: failed to save settings: {ex.Message}");
-        }
+        var s = JsonSerializer.Deserialize<AppSettings>(json, JsonOptions);
+        var valid = s is { Hotkey: not null, Window: not null, Clocks: not null, Notes.Tabs: not null, Launcher.Groups: not null }
+                    && s.Clocks.All(c => c is { TimeZoneId: not null, Label: not null })
+                    && s.Notes.Tabs.All(t => t is { Id: not null, Name: not null })
+                    && s.Launcher.Groups.All(g => g is { Name: not null, Items: not null }
+                                                  && g.Items.All(i => i is { Target: not null, Label: not null }));
+        return valid ? s! : throw new JsonException("A required setting is missing.");
     }
 }

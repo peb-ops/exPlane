@@ -2,35 +2,33 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="exPlane"
-        Width="320" Height="560" MinWidth="240" MinHeight="220"
+        Width="544" Height="736" MinWidth="300" MinHeight="420"
         WindowStyle="None" ResizeMode="CanResize" Icon="/Assets/exPlane.ico"
         Background="{StaticResource BgBrush}" Foreground="{StaticResource FgBrush}"
         BorderBrush="{StaticResource BorderBrush}" BorderThickness="1"
         FontFamily="{StaticResource UiFont}" FontSize="13">
     <WindowChrome.WindowChrome>
-        <WindowChrome CaptionHeight="40" ResizeBorderThickness="6" GlassFrameThickness="0"
+        <WindowChrome CaptionHeight="54" ResizeBorderThickness="6" GlassFrameThickness="0"
                       CornerRadius="0" UseAeroCaptionButtons="False" />
     </WindowChrome.WindowChrome>
 
     <Grid>
         <Grid.RowDefinitions>
-            <RowDefinition Height="40" />
+            <RowDefinition Height="60" />
+            <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
-        <!-- Title bar: the whole row is draggable via WindowChrome.CaptionHeight. -->
-        <Grid Background="{StaticResource SurfaceBrush}">
-            <Border VerticalAlignment="Bottom" Height="1" Background="{StaticResource BorderBrush}" />
-            <StackPanel Orientation="Horizontal" Margin="14,0,0,0" VerticalAlignment="Center">
-                <TextBlock Text="&#xE823;" FontFamily="{StaticResource IconFont}" FontSize="13"
-                           Foreground="{StaticResource AccentBrush}" VerticalAlignment="Center" />
-                <TextBlock Text="exPlane" Margin="8,0,0,0" FontSize="12" FontWeight="SemiBold"
-                           Foreground="{StaticResource MutedBrush}" VerticalAlignment="Center" />
-            </StackPanel>
-            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,0,2,0">
-                <ToggleButton x:Name="PinButton" Style="{StaticResource PinToggleStyle}"
+        <!-- Top bar. Everything but the search box and buttons drags the window (WindowChrome.CaptionHeight),
+             so the icon is there to grab. -->
+        <DockPanel Margin="12,0,6,0">
+            <TextBlock DockPanel.Dock="Left" Text="&#xE823;" FontFamily="{StaticResource IconFont}" FontSize="18"
+                       Foreground="{StaticResource AccentBrush}" VerticalAlignment="Center" Margin="4,0,12,0" />
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                <ToggleButton x:Name="PinButton" Style="{StaticResource PinToggleStyle}" AutomationProperties.Name="Keep on top"
                               WindowChrome.IsHitTestVisibleInChrome="True" Click="PinButton_Click" />
                 <Button x:Name="MoreButton" Style="{StaticResource TitleButtonStyle}" Content="&#xE712;" ToolTip="More"
+                        AutomationProperties.Name="More options"
                         WindowChrome.IsHitTestVisibleInChrome="True" Click="MoreButton_Click">
                     <Button.ContextMenu>
                         <ContextMenu x:Name="MoreMenu" Opened="MoreMenu_Opened">
@@ -46,6 +44,8 @@
                             </MenuItem>
                             <MenuItem Header="See-through lock PIN…" Icon="&#xE8D7;" Click="ViewLockPinMenuItem_Click" />
                             <Separator />
+                            <MenuItem Header="Restore backup…" Icon="&#xE81C;" Click="RestoreBackupMenuItem_Click" />
+                            <Separator />
                             <MenuItem Header="Hide to tray" Icon="&#xE921;" Click="HideMenuItem_Click" />
                             <Separator />
                             <MenuItem Header="Exit exPlane" Icon="&#xE7E8;" Click="ExitMenuItem_Click" />
@@ -53,15 +53,119 @@
                     </Button.ContextMenu>
                 </Button>
                 <Button Style="{StaticResource TitleButtonStyle}" Content="&#xE921;" FontSize="11" ToolTip="Minimize"
+                        AutomationProperties.Name="Minimize"
                         WindowChrome.IsHitTestVisibleInChrome="True" Click="MinimizeButton_Click" />
             </StackPanel>
+            <ContentControl x:Name="SearchHost" Focusable="False" VerticalAlignment="Center" Margin="0,0,4,0"
+                            WindowChrome.IsHitTestVisibleInChrome="True" />
+        </DockPanel>
+
+        <!-- Timers and reminders that went off. Above the lock layer's row, so they show on the idle lock view too. -->
+        <ContentControl x:Name="AlertsHost" Grid.Row="1" Focusable="False" />
+
+        <!-- Wide: launcher beside the other sections. Narrow: one section at a time, opened from the summary row.
+             MainWindow.ApplyLayout switches between them. The gaps between the cards drag the window. -->
+        <Grid x:Name="ModuleHost" Grid.Row="2" Background="Transparent" SizeChanged="ModuleHost_SizeChanged"
+              MouseLeftButtonDown="ModuleHost_MouseLeftButtonDown">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <Button x:Name="BackButton" Style="{StaticResource LinkButtonStyle}" Height="36" Margin="8,0,0,4"
+                    HorizontalAlignment="Left" Content="Back to launcher" Visibility="Collapsed" Click="BackButton_Click" />
+
+            <Grid Grid.Row="1" Margin="12,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition x:Name="LauncherColumn" />
+                    <ColumnDefinition x:Name="GapColumn" Width="12" />
+                    <ColumnDefinition x:Name="SideColumn" Width="212" />
+                </Grid.ColumnDefinitions>
+
+                <Border x:Name="LauncherCard" Style="{StaticResource CardStyle}" />
+
+                <Thumb x:Name="Splitter" Grid.Column="1" Cursor="SizeWE" ToolTip="Drag to resize"
+                       DragDelta="Splitter_DragDelta" DragCompleted="Splitter_DragCompleted">
+                    <Thumb.Template>
+                        <ControlTemplate TargetType="Thumb">
+                            <Border Background="Transparent">
+                                <Border x:Name="Line" Width="2" CornerRadius="1" Background="{StaticResource AccentBrush}"
+                                        HorizontalAlignment="Center" Visibility="Hidden" />
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="Line" Property="Visibility" Value="Visible" />
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Thumb.Template>
+                </Thumb>
+
+                <!-- Notes fill what the other cards leave; the column scrolls when that isn't enough. -->
+                <ScrollViewer x:Name="SideScroll" Grid.Column="2" VerticalScrollBarVisibility="Auto"
+                              HorizontalScrollBarVisibility="Disabled" Focusable="False" SizeChanged="SideCard_SizeChanged">
+                    <Grid x:Name="SideGrid" Background="Transparent">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+                        <Border x:Name="ClocksCard" Style="{StaticResource CardStyle}" Background="{StaticResource NavyBrush}"
+                                Margin="0,0,0,12" SizeChanged="SideCard_SizeChanged" />
+                        <Border x:Name="TimersCard" Grid.Row="1" Style="{StaticResource CardStyle}"
+                                Margin="0,0,0,12" SizeChanged="SideCard_SizeChanged" />
+                        <Border x:Name="NotesCard" Grid.Row="2" Style="{StaticResource CardStyle}" />
+                    </Grid>
+                </ScrollViewer>
+            </Grid>
+
+            <UniformGrid x:Name="SummaryRow" Grid.Row="2" Rows="1" Margin="8,12,8,0" Visibility="Collapsed">
+                <Button x:Name="ClocksSummary" Style="{StaticResource SummaryButtonStyle}" Margin="4,0" Tag="Clocks"
+                        Background="{StaticResource NavyBrush}" Foreground="{StaticResource OnNavyBrush}"
+                        AutomationProperties.Name="Open clocks" Click="Summary_Click">
+                    <StackPanel>
+                        <TextBlock Text="Clocks" FontSize="12" Foreground="{StaticResource OnNavyMutedBrush}" />
+                        <TextBlock x:Name="ClocksSummaryText" FontSize="14" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                </Button>
+                <Button x:Name="TimersSummary" Style="{StaticResource SummaryButtonStyle}" Margin="4,0" Tag="Timers"
+                        AutomationProperties.Name="Open timers" Click="Summary_Click">
+                    <StackPanel>
+                        <TextBlock Text="Timers" FontSize="12" Foreground="{StaticResource SubtleBrush}" />
+                        <TextBlock x:Name="TimersSummaryText" FontSize="14" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                </Button>
+                <Button x:Name="NotesSummary" Style="{StaticResource SummaryButtonStyle}" Margin="4,0" Tag="Notes"
+                        AutomationProperties.Name="Open notes" Click="Summary_Click">
+                    <StackPanel>
+                        <TextBlock x:Name="NotesSummaryName" FontSize="12" Foreground="{StaticResource SubtleBrush}"
+                                   TextTrimming="CharacterEllipsis" />
+                        <TextBlock x:Name="NotesSummaryText" FontSize="14" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                </Button>
+            </UniformGrid>
+
+            <ContentControl x:Name="FooterHost" Grid.Row="3" Focusable="False" />
         </Grid>
 
-        <!-- Module host: rows are built in code (content-sized or filling, per module). -->
-        <Grid x:Name="ModuleHost" Grid.Row="1" SizeChanged="ModuleHost_SizeChanged" />
+        <!-- "Removed X · Undo", floating above the bottom controls for a few seconds. -->
+        <Border x:Name="UndoBar" Grid.Row="2" VerticalAlignment="Bottom" HorizontalAlignment="Center" Margin="12,12,12,76"
+                Padding="14,4,4,4" CornerRadius="8" Background="{StaticResource NavyBrush}" Visibility="Collapsed">
+            <DockPanel>
+                <Button DockPanel.Dock="Right" Style="{StaticResource IconButtonStyle}" Width="32" Height="32" Padding="2"
+                        FontSize="10" Foreground="{StaticResource OnNavyMutedBrush}" Content="&#xE711;" ToolTip="Dismiss"
+                        AutomationProperties.Name="Dismiss" Click="DismissUndo_Click" />
+                <Button DockPanel.Dock="Right" Style="{StaticResource LinkButtonStyle}" Foreground="{StaticResource OnNavyAccentBrush}"
+                        Content="Undo" ToolTip="Undo (Ctrl+Z)" Margin="8,0,0,0" Click="Undo_Click" />
+                <TextBlock x:Name="UndoText" Foreground="{StaticResource OnNavyBrush}" TextTrimming="CharacterEllipsis"
+                           VerticalAlignment="Center" />
+            </DockPanel>
+        </Border>
 
-        <!-- Idle lock view over the content (the title bar stays usable). Any click returns to the main view. -->
-        <Border x:Name="LockLayer" Grid.Row="1" Background="{StaticResource BgBrush}" Visibility="Collapsed" Opacity="0"
+        <!-- Idle lock view over the content (the top bar stays usable). Any click returns to the main view. -->
+        <Border x:Name="LockLayer" Grid.Row="2" Background="{StaticResource BgBrush}" Visibility="Collapsed" Opacity="0"
                 MouseDown="LockLayer_MouseDown" />
     </Grid>
 </Window>

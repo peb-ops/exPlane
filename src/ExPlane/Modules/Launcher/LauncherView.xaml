@@ -1,10 +1,11 @@
 <UserControl x:Class="ExPlane.Modules.Launcher.LauncherView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             Background="{StaticResource LauncherBgBrush}">
+             xmlns:controls="clr-namespace:ExPlane.Controls"
+             Background="Transparent" PreviewMouseLeftButtonDown="View_PreviewMouseLeftButtonDown">
     <UserControl.Resources>
         <ItemsPanelTemplate x:Key="TilePanel">
-            <WrapPanel />
+            <controls:TilePanel />
         </ItemsPanelTemplate>
         <ItemsPanelTemplate x:Key="ListPanel">
             <StackPanel />
@@ -12,9 +13,9 @@
 
         <!-- Icon tile (default view) -->
         <DataTemplate x:Key="TileTemplate">
-            <Grid Width="74">
-                <Border x:Name="Tile" Height="78" Margin="1" CornerRadius="6" BorderThickness="1"
-                        Background="Transparent" BorderBrush="Transparent" Cursor="Hand"
+            <Grid>
+                <Border x:Name="Tile" Height="84" CornerRadius="8" BorderThickness="1"
+                        Background="{StaticResource TileBrush}" BorderBrush="Transparent" Cursor="Hand"
                         ToolTip="{Binding ToolTipText}"
                         PreviewMouseLeftButtonDown="Item_PreviewMouseLeftButtonDown"
                         MouseMove="Item_MouseMove"
@@ -30,7 +31,7 @@
                                       Click="RemoveItem_Click" IsEnabled="{Binding CanEdit, Mode=OneWay}" />
                         </ContextMenu>
                     </Border.ContextMenu>
-                    <StackPanel Margin="2,8,2,4">
+                    <StackPanel Margin="4,0" VerticalAlignment="Center">
                         <Grid Width="32" Height="32">
                             <Image x:Name="Icon" Source="{Binding Icon}" RenderOptions.BitmapScalingMode="HighQuality" />
                             <Border x:Name="MissingBadge" Width="16" Height="16" CornerRadius="8" Margin="0,0,-5,-5"
@@ -40,17 +41,17 @@
                                            HorizontalAlignment="Center" VerticalAlignment="Center" />
                             </Border>
                         </Grid>
-                        <TextBlock x:Name="LabelText" Text="{Binding Label}" FontSize="11.5" Margin="0,7,0,0"
+                        <TextBlock x:Name="LabelText" Text="{Binding Label}" FontSize="12.5" Margin="0,8,0,0"
                                    TextAlignment="Center" TextTrimming="CharacterEllipsis" />
                     </StackPanel>
                 </Border>
-                <Border x:Name="InsertMarker" Width="3" Height="56" CornerRadius="1.5" Margin="-1,10,0,0"
+                <Border x:Name="InsertMarker" Width="3" Height="56" CornerRadius="1.5" Margin="-5,14,0,0"
                         Background="{StaticResource AccentBrush}" HorizontalAlignment="Left"
                         VerticalAlignment="Top" Visibility="Collapsed" IsHitTestVisible="False" />
             </Grid>
             <DataTemplate.Triggers>
                 <Trigger SourceName="Tile" Property="IsMouseOver" Value="True">
-                    <Setter TargetName="Tile" Property="Background" Value="{StaticResource RaisedBrush}" />
+                    <Setter TargetName="Tile" Property="Background" Value="{StaticResource HoverBrush}" />
                 </Trigger>
                 <DataTrigger Binding="{Binding ContextMenu.IsOpen, ElementName=Tile}" Value="True">
                     <Setter TargetName="Tile" Property="Background" Value="{StaticResource SelectedTileBrush}" />
@@ -70,7 +71,7 @@
         <!-- Compact row (list view): icon, title, site -->
         <DataTemplate x:Key="RowTemplate">
             <Grid>
-                <Border x:Name="Tile" Height="30" Margin="0,1" Padding="8,0" CornerRadius="5" BorderThickness="1"
+                <Border x:Name="Tile" Height="40" Padding="8,0" CornerRadius="8" BorderThickness="1"
                         Background="Transparent" BorderBrush="Transparent" Cursor="Hand"
                         ToolTip="{Binding ToolTipText}"
                         PreviewMouseLeftButtonDown="Item_PreviewMouseLeftButtonDown"
@@ -102,7 +103,7 @@
             </Grid>
             <DataTemplate.Triggers>
                 <Trigger SourceName="Tile" Property="IsMouseOver" Value="True">
-                    <Setter TargetName="Tile" Property="Background" Value="{StaticResource RaisedBrush}" />
+                    <Setter TargetName="Tile" Property="Background" Value="{StaticResource HoverBrush}" />
                 </Trigger>
                 <DataTrigger Binding="{Binding ContextMenu.IsOpen, ElementName=Tile}" Value="True">
                     <Setter TargetName="Tile" Property="Background" Value="{StaticResource SelectedTileBrush}" />
@@ -122,33 +123,89 @@
     </UserControl.Resources>
 
     <DockPanel>
-        <Grid DockPanel.Dock="Top" Height="36" Margin="16,0,4,0">
-            <TextBlock Text="LAUNCHER" Style="{StaticResource SectionLabelStyle}" />
-            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                <Button Style="{StaticResource IconButtonStyle}" Content="&#xE8B7;"
-                        ToolTip="New folder portal: a group that shows a folder's contents live" Click="AddPortal_Click" />
-                <Button Style="{StaticResource IconButtonStyle}" Content="&#xE710;" ToolTip="New group" Click="AddGroup_Click" />
-            </StackPanel>
-        </Grid>
+        <Grid>
+        <TextBlock x:Name="NoResults" Text="No matches" FontSize="12" Foreground="{StaticResource SubtleBrush}"
+                   HorizontalAlignment="Center" Margin="0,16" Visibility="Collapsed" />
+        <ListBox x:Name="ResultsList" Margin="0,4,0,0" Style="{StaticResource PlainListStyle}" Focusable="False"
+                 AutomationProperties.Name="Search results" Visibility="Collapsed">
+            <ListBox.ItemContainerStyle>
+                <!-- Not focusable, so clicking a result never takes the keyboard away from the search box. -->
+                <Style TargetType="ListBoxItem" BasedOn="{StaticResource PlainListItemStyle}">
+                    <Setter Property="Focusable" Value="False" />
+                </Style>
+            </ListBox.ItemContainerStyle>
+            <ListBox.ItemTemplate>
+                <DataTemplate>
+                    <Border Height="40" Padding="8,0" Background="Transparent" DataContext="{Binding Item}"
+                            ToolTip="{Binding ToolTipText}" MouseLeftButtonUp="Result_MouseLeftButtonUp">
+                        <Border.ContextMenu>
+                            <ContextMenu>
+                                <MenuItem Header="Open" Icon="&#xE768;" FontWeight="SemiBold" Click="OpenItem_Click" />
+                                <MenuItem Header="Run as administrator" Icon="&#xE7EF;" Click="RunAsAdmin_Click" />
+                                <MenuItem Header="Open file location" Icon="&#xE838;" Click="OpenLocation_Click" IsEnabled="{Binding IsPath, Mode=OneWay}" />
+                            </ContextMenu>
+                        </Border.ContextMenu>
+                        <DockPanel>
+                            <Image DockPanel.Dock="Left" Source="{Binding Icon}" Width="16" Height="16"
+                                   RenderOptions.BitmapScalingMode="HighQuality" VerticalAlignment="Center" />
+                            <TextBlock DockPanel.Dock="Right" FontSize="11" Margin="8,0,0,0" MaxWidth="110"
+                                       Text="{Binding DataContext.GroupName, RelativeSource={RelativeSource AncestorType=ListBoxItem}}"
+                                       Foreground="{StaticResource SubtleBrush}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                            <TextBlock Text="{Binding Label}" FontSize="13" Margin="10,0,0,0"
+                                       TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                        </DockPanel>
+                    </Border>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
 
-        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <!-- Icons only, while the notes are expanded. Folder portals are left out: they can hold hundreds of files. -->
+        <ScrollViewer x:Name="CompactView" VerticalScrollBarVisibility="Hidden" HorizontalScrollBarVisibility="Disabled"
+                      Focusable="False" Visibility="Collapsed">
+            <ItemsControl ItemsSource="{Binding Groups}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <ItemsControl x:Name="Icons" ItemsSource="{Binding Items}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Button Style="{StaticResource SoftButtonStyle}" Background="{StaticResource TileBrush}"
+                                            Width="48" Height="48" Margin="0,0,0,8" ToolTip="{Binding Label}"
+                                            AutomationProperties.Name="{Binding Label}" Click="OpenItem_Click">
+                                        <Image Source="{Binding Icon}" Width="26" Height="26" RenderOptions.BitmapScalingMode="HighQuality" />
+                                    </Button>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <DataTemplate.Triggers>
+                            <DataTrigger Binding="{Binding IsPortal}" Value="True">
+                                <Setter TargetName="Icons" Property="Visibility" Value="Collapsed" />
+                            </DataTrigger>
+                        </DataTemplate.Triggers>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </ScrollViewer>
+
+        <ScrollViewer x:Name="GroupsView" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
+                      Focusable="False">
+            <StackPanel Margin="0,0,4,0">
             <ItemsControl ItemsSource="{Binding Groups}">
                 <ItemsControl.ItemTemplate>
                     <DataTemplate>
                         <Grid Background="Transparent" AllowDrop="True"
                               DragEnter="Group_DragOver" DragOver="Group_DragOver" DragLeave="Group_DragLeave" Drop="Group_Drop">
                             <!-- Drop feedback: faint fill + dashed accent outline -->
-                            <Border x:Name="DropFill" Margin="8,2" CornerRadius="8" Background="{StaticResource AccentFaintBrush}"
+                            <Border x:Name="DropFill" Margin="-4,2" CornerRadius="8" Background="{StaticResource AccentFaintBrush}"
                                     Visibility="Collapsed" IsHitTestVisible="False" />
-                            <Rectangle x:Name="DropOutline" Margin="8,2" RadiusX="8" RadiusY="8" StrokeThickness="1.5"
+                            <Rectangle x:Name="DropOutline" Margin="-4,2" RadiusX="8" RadiusY="8" StrokeThickness="1.5"
                                        StrokeDashArray="4 3" Stroke="{StaticResource AccentBrush}"
                                        Visibility="Collapsed" IsHitTestVisible="False" />
 
                             <StackPanel>
-                                <Border x:Name="Divider" Height="1" Background="{StaticResource DividerBrush}" />
+                                <Border x:Name="Divider" Height="1" Background="Transparent" />
 
                                 <!-- Header: click to roll up / expand, + to add an item, right-click for group actions. -->
-                                <Grid Height="32" Background="Transparent" Cursor="Hand"
+                                <Grid Height="44" Background="Transparent" Cursor="Hand"
                                       MouseLeftButtonUp="GroupHeader_MouseLeftButtonUp">
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="Auto" />
@@ -173,14 +230,14 @@
                                     </Grid.ContextMenu>
 
                                     <TextBlock x:Name="Chevron" Text="&#xE70D;" FontFamily="{StaticResource IconFont}" FontSize="10"
-                                               Foreground="{StaticResource SubtleBrush}" VerticalAlignment="Center" Margin="14,0,8,0" />
+                                               Foreground="{StaticResource SubtleBrush}" VerticalAlignment="Center" Margin="2,0,8,0" />
                                     <TextBlock x:Name="PortalGlyph" Grid.Column="1" Text="&#xE8B7;" FontFamily="{StaticResource IconFont}"
                                                FontSize="13" Foreground="{StaticResource AccentBrush}" VerticalAlignment="Center"
                                                Margin="0,0,7,0" Visibility="Collapsed" />
-                                    <TextBox Grid.Column="2" Text="{Binding Name, UpdateSourceTrigger=LostFocus}" FontSize="13"
-                                             Style="{StaticResource InlineEditStyle}" VerticalAlignment="Center" MinWidth="20"
+                                    <TextBox Grid.Column="2" Text="{Binding Name, UpdateSourceTrigger=LostFocus}" FontSize="16"
+                                             Style="{StaticResource InlineEditStyle}" VerticalAlignment="Center" MinWidth="20" MaxWidth="124"
                                              Cursor="IBeam" ToolTip="Click to rename" KeyDown="GroupName_KeyDown" />
-                                    <TextBlock x:Name="PortalSuffix" Grid.Column="3" Text="· live folder" FontSize="11"
+                                    <TextBlock x:Name="PortalSuffix" Grid.Column="3" Text="Live folder" FontSize="12"
                                                Foreground="{StaticResource SubtleBrush}" VerticalAlignment="Center" Margin="6,0,0,0"
                                                TextTrimming="CharacterEllipsis" Visibility="Collapsed" />
                                     <Border x:Name="DropChip" Grid.Column="4" CornerRadius="10" Padding="8,2" Margin="6,0,0,0"
@@ -189,13 +246,12 @@
                                                    Foreground="{StaticResource OnAccentBrush}" />
                                     </Border>
                                     <TextBlock x:Name="Count" Grid.Column="5" Text="{Binding CountText}" FontSize="11"
-                                               Foreground="{StaticResource SubtleBrush}" VerticalAlignment="Center" Margin="8,0,16,0" />
-                                    <Button x:Name="AddItemButton" Grid.Column="6" Style="{StaticResource IconButtonStyle}"
-                                            Width="28" Height="28" Margin="-10,0,6,0" Content="&#xE710;" FontSize="11"
-                                            ToolTip="Add item" Click="AddItem_Click" Visibility="Collapsed" />
+                                               Foreground="{StaticResource SubtleBrush}" VerticalAlignment="Center" Margin="8,0,4,0" />
+                                    <Button x:Name="AddItemButton" Grid.Column="6" Style="{StaticResource LinkButtonStyle}"
+                                            Height="36" Padding="6,0" Content="Add item" Click="AddItem_Click" Visibility="Collapsed" />
                                 </Grid>
 
-                                <Grid x:Name="Body" Margin="8,0,8,8">
+                                <Grid x:Name="Body" Margin="0,0,0,8">
                                     <Grid x:Name="EmptyBox" Height="64" Visibility="Collapsed">
                                         <Rectangle RadiusX="8" RadiusY="8" StrokeThickness="1" StrokeDashArray="4 3"
                                                    Stroke="{StaticResource StrongBorderBrush}" />
@@ -249,6 +305,13 @@
                     </DataTemplate>
                 </ItemsControl.ItemTemplate>
             </ItemsControl>
+            <WrapPanel Margin="-6,0,0,0">
+                <Button Style="{StaticResource LinkButtonStyle}" Height="36" Content="New group" Click="AddGroup_Click" />
+                <Button Style="{StaticResource LinkButtonStyle}" Height="36" Content="Add live folder"
+                        ToolTip="A group that always shows what's in a folder" Click="AddPortal_Click" />
+            </WrapPanel>
+            </StackPanel>
         </ScrollViewer>
+        </Grid>
     </DockPanel>
 </UserControl>

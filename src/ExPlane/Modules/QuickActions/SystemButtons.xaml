@@ -1,14 +1,14 @@
 <UserControl x:Class="ExPlane.Modules.QuickActions.SystemButtons"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-    <!-- Windows key toggle and lock; shown in the quick actions strip and on the idle lock view. -->
-    <StackPanel Orientation="Horizontal">
-        <ToggleButton x:Name="WinKeyToggle" Style="{StaticResource IconToggleStyle}" Width="32" Height="32" Padding="3"
-                      Content="&#xE765;" ToolTip="Disable Windows key" Click="WinKey_Click" />
-        <Button Style="{StaticResource IconButtonStyle}" Width="32" Height="32" Padding="3"
-                Content="&#xE72E;" ToolTip="Lock PC (Win+L)" Click="Lock_Click" />
-        <Button Style="{StaticResource IconButtonStyle}" Width="32" Height="32" Padding="3"
-                Content="&#xE7B3;" ToolTip="See-through lock — screen stays visible, input blocked until you type your PIN"
+    <!-- Windows key toggle and locks; shown at the bottom of the plane and on the idle lock view. -->
+    <UniformGrid Rows="1">
+        <ToggleButton x:Name="WinKeyToggle" Style="{StaticResource LabeledButtonStyle}" Tag="&#xE765;" Content="Win key on"
+                      ToolTip="Disable Windows key" Click="WinKey_Click" />
+        <Button Style="{StaticResource LabeledButtonStyle}" Tag="&#xE72E;" Content="Lock PC"
+                ToolTip="Lock PC (Win+L)" Click="Lock_Click" />
+        <Button Style="{StaticResource LabeledButtonStyle}" Tag="&#xE7B3;" Content="See-through"
+                ToolTip="See-through lock: the screen stays visible and input is blocked until you type your PIN or click Unlock"
                 Click="ViewLock_Click" />
-    </StackPanel>
+    </UniformGrid>
 </UserControl>

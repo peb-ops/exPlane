@@ -3,21 +3,32 @@ using ExPlane.Services;
 
 namespace ExPlane.Modules.WorldClock;
 
-/// <summary>Footer strip (local time, then the other timezones as compact chips), plus the idle lock view.</summary>
+/// <summary>Clocks card (local time, then the other timezones), plus the idle lock view.</summary>
 public sealed class WorldClockModule : IPlaneModule
 {
-    public WorldClockModule(AppSettings settings, Action save)
+    public WorldClockModule(AppSettings settings, Action save, UndoService undo)
     {
-        var viewModel = new WorldClockViewModel(settings, save);
-        View = new WorldClockView(viewModel);
-        LockView = new LockScreenView { DataContext = viewModel };
+        _viewModel = new WorldClockViewModel(settings, save, undo);
+        _view = new WorldClockView(_viewModel);
+        LockView = new LockScreenView { DataContext = _viewModel };
+    }
+
+    private readonly WorldClockViewModel _viewModel;
+    private readonly WorldClockView _view;
+
+    public bool Use24Hour => _viewModel.Use24Hour;
+
+    /// <summary>Back to live time; false if no comparison was open.</summary>
+    public bool EndComparison()
+    {
+        if (!_viewModel.IsComparing) return false;
+        _viewModel.IsComparing = false;
+        return true;
     }
 
     public string Title => "World clock";
 
-    public bool FillsSpace => false;
-
-    public FrameworkElement View { get; }
+    public FrameworkElement View => _view;
 
     /// <summary>Big time, date and timezone rows, shown by the plane while idle.</summary>
     public LockScreenView LockView { get; }

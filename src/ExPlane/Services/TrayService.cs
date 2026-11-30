@@ -15,6 +15,9 @@ public sealed class TrayService : IDisposable
     public event EventHandler? ToggleStartupRequested;
     public event EventHandler? ExitRequested;
 
+    /// <summary>A notification was clicked.</summary>
+    public event EventHandler? NotificationClicked;
+
     public TrayService(bool pinned, string hotkey)
     {
         _image = LoadIcon();
@@ -43,6 +46,7 @@ public sealed class TrayService : IDisposable
             ContextMenuStrip = menu,
             Visible = true,
         };
+        _icon.BalloonTipClicked += (_, _) => NotificationClicked?.Invoke(this, EventArgs.Empty);
         _icon.MouseClick += (_, e) =>
         {
             if (e.Button == MouseButtons.Left) ShowHideRequested?.Invoke(this, EventArgs.Empty);
@@ -53,6 +57,10 @@ public sealed class TrayService : IDisposable
 
     public void ShowBalloon(string title, string text) =>
         _icon.ShowBalloonTip(5000, title, text, ToolTipIcon.Warning);
+
+    /// <summary>A timer or reminder went off. Windows limits the text to 255 characters.</summary>
+    public void ShowReminder(string title, string text) =>
+        _icon.ShowBalloonTip(5000, title, text.Length <= 250 ? text : text[..249] + "…", ToolTipIcon.Info);
 
     private static Icon LoadIcon()
     {

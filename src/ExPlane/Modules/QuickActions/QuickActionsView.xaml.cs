@@ -8,15 +8,19 @@ namespace ExPlane.Modules.QuickActions;
 public partial class QuickActionsView : UserControl
 {
     private const double WheelStep = 2;
+    private const double NarrowBelow = 460;
+    private const double ButtonsWidth = 250;
 
     // Volume changed elsewhere (keyboard keys, the Windows flyout) shows up within a second while visible.
     private readonly DispatcherTimer _poll = new() { Interval = TimeSpan.FromSeconds(1) };
     private bool _updating;
     private bool _muted;
+    private bool _narrow;
 
     public QuickActionsView()
     {
         InitializeComponent();
+        SizeChanged += (_, e) => ShowLayout(e.NewSize.Width < NarrowBelow);
         _poll.Tick += (_, _) => Refresh();
         IsVisibleChanged += (_, _) =>
         {
@@ -31,6 +35,24 @@ public partial class QuickActionsView : UserControl
             }
         };
     }
+
+    /// <summary>Narrow: a Volume button opens the slider in a popup, and all four buttons share the width.</summary>
+    private void ShowLayout(bool narrow)
+    {
+        if (narrow == _narrow) return;
+        _narrow = narrow;
+        VolumePopup.IsOpen = false;
+        InlineVolume.Child = PopupVolume.Child = null; // an element can only be in one place
+        (narrow ? PopupVolume : InlineVolume).Child = VolumePanel;
+        VolumeButton.Visibility = narrow ? Visibility.Visible : Visibility.Collapsed;
+        ButtonsColumn.Width = narrow ? new GridLength(3, GridUnitType.Star) : new GridLength(ButtonsWidth);
+    }
+
+    // The click that closes the popup would otherwise reach the button and open it again.
+    private void VolumePopup_Opened(object? sender, EventArgs e) => VolumeButton.IsHitTestVisible = false;
+
+    private void VolumePopup_Closed(object? sender, EventArgs e) =>
+        Dispatcher.BeginInvoke(DispatcherPriority.Input, () => VolumeButton.IsHitTestVisible = true);
 
     private void Refresh()
     {

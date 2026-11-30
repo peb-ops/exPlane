@@ -12,7 +12,10 @@ public partial class WorldClockView : UserControl
     {
         InitializeComponent();
         DataContext = _viewModel = viewModel;
+        DragReorder.Attach(ClockList, viewModel.Move, vertical: true);
     }
+
+    private void Compare_Click(object sender, RoutedEventArgs e) => _viewModel.IsComparing = !_viewModel.IsComparing;
 
     private void AddButton_Click(object sender, RoutedEventArgs e)
     {

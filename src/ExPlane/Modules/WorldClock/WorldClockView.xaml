@@ -1,49 +1,44 @@
 <UserControl x:Class="ExPlane.Modules.WorldClock.WorldClockView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:local="clr-namespace:ExPlane.Modules.WorldClock"
-             Background="{StaticResource SurfaceBrush}">
+             Background="Transparent" Foreground="{StaticResource OnNavyBrush}">
     <UserControl.ContextMenu>
         <ContextMenu Opened="ClockMenu_Opened">
             <MenuItem Header="24-hour clock" Tag="24h" Click="Use24Hour_Click" />
         </ContextMenu>
     </UserControl.ContextMenu>
-    <DockPanel Margin="12,6,4,0">
-        <Button DockPanel.Dock="Right" VerticalAlignment="Top" Margin="0,-2,0,0" Style="{StaticResource IconButtonStyle}"
-                Width="30" Height="30" Padding="3" FontSize="12" Content="&#xE710;"
-                ToolTip="Add timezone" Click="AddButton_Click" />
+    <StackPanel Margin="14,10,10,4">
+        <!-- Local time, with the date (or what's being compared) underneath -->
+        <DockPanel>
+            <Button DockPanel.Dock="Right" Style="{StaticResource IconButtonStyle}" VerticalAlignment="Top" Margin="0,0,-4,0"
+                    Foreground="{StaticResource OnNavyAccentBrush}" Content="&#xE710;" ToolTip="Add timezone"
+                    AutomationProperties.Name="Add timezone" Click="AddButton_Click" />
+            <TextBlock Text="{Binding Local.TimeText}" Style="{StaticResource NumericTextStyle}" FontSize="28"
+                       ToolTip="{Binding Local.Summary}" TextTrimming="CharacterEllipsis" />
+        </DockPanel>
+        <TextBlock TextTrimming="CharacterEllipsis">
+            <TextBlock.Style>
+                <Style TargetType="TextBlock">
+                    <Setter Property="Text" Value="{Binding Local.DateText}" />
+                    <Setter Property="Foreground" Value="{StaticResource OnNavyMutedBrush}" />
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding IsComparing}" Value="True">
+                            <Setter Property="Text" Value="{Binding CompareText}" />
+                            <Setter Property="Foreground" Value="{StaticResource OnNavyAccentBrush}" />
+                            <Setter Property="FontWeight" Value="SemiBold" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </TextBlock.Style>
+        </TextBlock>
 
-        <!-- Local time, then a thin divider, then the other zones. -->
-        <local:LocalClockView DockPanel.Dock="Left" DataContext="{Binding Local}" VerticalAlignment="Top" Margin="0,4,10,6" />
-        <Border DockPanel.Dock="Left" Width="1" Height="16" VerticalAlignment="Top" Margin="0,5,8,0"
-                Background="{StaticResource StrongBorderBrush}" />
-
-        <Grid>
-            <TextBlock Text="Add timezones to compare" FontSize="12" Foreground="{StaticResource SubtleBrush}"
-                       VerticalAlignment="Top" Margin="0,4,0,10">
-                <TextBlock.Style>
-                    <Style TargetType="TextBlock">
-                        <Setter Property="Visibility" Value="Collapsed" />
-                        <Style.Triggers>
-                            <DataTrigger Binding="{Binding Entries.Count}" Value="0">
-                                <Setter Property="Visibility" Value="Visible" />
-                            </DataTrigger>
-                        </Style.Triggers>
-                    </Style>
-                </TextBlock.Style>
-            </TextBlock>
-
-            <!-- One chip per timezone; wraps onto more lines as needed. -->
-            <ItemsControl ItemsSource="{Binding Entries}">
-                <ItemsControl.ItemsPanel>
-                    <ItemsPanelTemplate>
-                        <WrapPanel />
-                    </ItemsPanelTemplate>
-                </ItemsControl.ItemsPanel>
+        <!-- One row per timezone: drag to reorder, right-click to rename or remove. Scrolls after about five. -->
+        <ScrollViewer MaxHeight="150" Margin="-6,8,0,0" VerticalScrollBarVisibility="Auto"
+                      HorizontalScrollBarVisibility="Disabled" Focusable="False">
+            <ItemsControl x:Name="ClockList" ItemsSource="{Binding Entries}" Foreground="{StaticResource OnNavyBrush}">
                 <ItemsControl.ItemTemplate>
                     <DataTemplate>
-                        <Border x:Name="Chip" CornerRadius="12" Padding="8,4" Margin="0,0,6,6"
-                                Background="{StaticResource ChipBrush}" ToolTip="{Binding Summary}">
+                        <Border x:Name="Row" CornerRadius="6" Padding="6,4" Background="Transparent" ToolTip="{Binding Summary}">
                             <Border.ContextMenu>
                                 <ContextMenu Opened="ClockMenu_Opened">
                                     <MenuItem Header="Rename…" Icon="&#xE8AC;" Click="RenameMenu_Click" />
@@ -53,37 +48,56 @@
                                     <MenuItem Header="24-hour clock" Tag="24h" Click="Use24Hour_Click" />
                                 </ContextMenu>
                             </Border.ContextMenu>
-                            <!-- Icon, time and day marker always show in full; only the label trims when space is tight. -->
                             <DockPanel>
                                 <TextBlock x:Name="DayIcon" DockPanel.Dock="Left" Text="&#xE706;" FontFamily="{StaticResource IconFont}"
-                                           FontSize="11" Foreground="{StaticResource WarnBrush}" VerticalAlignment="Center" />
+                                           FontSize="12" Foreground="{StaticResource OnNavyWarnBrush}" VerticalAlignment="Center"
+                                           Margin="0,0,8,0" />
+                                <TextBlock x:Name="TimeText" DockPanel.Dock="Right" Text="{Binding TimeText}"
+                                           Style="{StaticResource NumericTextStyle}" Margin="6,0,0,0" VerticalAlignment="Center" />
                                 <TextBlock x:Name="DayMarker" DockPanel.Dock="Right" Text="{Binding DayMarker}" FontSize="11"
-                                           Foreground="{StaticResource WarnBrush}" Margin="4,0,0,0" VerticalAlignment="Center"
+                                           Foreground="{StaticResource OnNavyWarnBrush}" Margin="4,0,0,0" VerticalAlignment="Center"
                                            Visibility="Collapsed" />
-                                <TextBlock DockPanel.Dock="Right" Text="{Binding TimeText}" Style="{StaticResource NumericTextStyle}"
-                                           FontSize="12.5" Margin="6,0,0,0" VerticalAlignment="Center" />
-                                <TextBlock Text="{Binding Label}" MaxWidth="96" TextTrimming="CharacterEllipsis" FontSize="12"
-                                           Foreground="{StaticResource MutedBrush}" Margin="6,0,0,0" VerticalAlignment="Center" />
+                                <TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
                             </DockPanel>
                         </Border>
                         <DataTemplate.Triggers>
                             <DataTrigger Binding="{Binding IsDaytime}" Value="False">
                                 <Setter TargetName="DayIcon" Property="Text" Value="&#xE708;" />
-                                <Setter TargetName="DayIcon" Property="Foreground" Value="{StaticResource SubtleBrush}" />
+                                <Setter TargetName="DayIcon" Property="Foreground" Value="{StaticResource OnNavyMutedBrush}" />
                             </DataTrigger>
                             <DataTrigger Binding="{Binding IsOtherDay}" Value="True">
                                 <Setter TargetName="DayMarker" Property="Visibility" Value="Visible" />
                             </DataTrigger>
-                            <Trigger SourceName="Chip" Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Chip" Property="Background" Value="{StaticResource HoverBrush}" />
-                            </Trigger>
-                            <DataTrigger Binding="{Binding ContextMenu.IsOpen, ElementName=Chip}" Value="True">
-                                <Setter TargetName="Chip" Property="Background" Value="{StaticResource HoverBrush}" />
+                            <DataTrigger Binding="{Binding DataContext.IsComparing, RelativeSource={RelativeSource AncestorType=ItemsControl}}" Value="True">
+                                <Setter TargetName="TimeText" Property="Foreground" Value="{StaticResource OnNavyAccentBrush}" />
                             </DataTrigger>
+                            <Trigger SourceName="Row" Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Row" Property="Background" Value="{StaticResource AccentSoftBrush}" />
+                            </Trigger>
                         </DataTemplate.Triggers>
                     </DataTemplate>
                 </ItemsControl.ItemTemplate>
             </ItemsControl>
-        </Grid>
-    </DockPanel>
+        </ScrollViewer>
+
+        <!-- Comparison slider: 24 hours either side, in 15-minute steps -->
+        <Slider Style="{StaticResource VolumeSliderStyle}" Foreground="{StaticResource OnNavyAccentBrush}"
+                Background="{StaticResource NavyRailBrush}" Focusable="True" Minimum="-96" Maximum="96" Margin="0,8,4,0"
+                TickFrequency="1" IsSnapToTickEnabled="True" SmallChange="1" LargeChange="4"
+                ToolTip="24 hours before or after now" AutomationProperties.Name="Compare times" Value="{Binding CompareSteps}"
+                x:Name="CompareSlider" Visibility="{Binding IsComparing, Converter={StaticResource BoolToVisibility}}" />
+        <Button x:Name="CompareButton" HorizontalAlignment="Left" Margin="-8,2,0,0" Height="36" Click="Compare_Click">
+            <Button.Style>
+                <Style TargetType="Button" BasedOn="{StaticResource LinkButtonStyle}">
+                    <Setter Property="Content" Value="Compare times" />
+                    <Setter Property="Foreground" Value="{StaticResource OnNavyAccentBrush}" />
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding IsComparing}" Value="True">
+                            <Setter Property="Content" Value="Back to now" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </Button.Style>
+        </Button>
+    </StackPanel>
 </UserControl>

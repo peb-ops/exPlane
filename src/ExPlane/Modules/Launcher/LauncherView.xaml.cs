@@ -5,6 +5,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
+using ExPlane.Services;
 using Microsoft.Win32;
 
 namespace ExPlane.Modules.Launcher;
@@ -21,10 +22,135 @@ public partial class LauncherView : UserControl
     private LauncherGroup? _dropGroup;
     private LauncherItem? _markedItem;
 
-    public LauncherView(LauncherViewModel viewModel)
+    private bool _isCompact;
+
+    public LauncherView(LauncherViewModel viewModel, SearchField searchField)
     {
         InitializeComponent();
         DataContext = _viewModel = viewModel;
+        SearchField = searchField;
+        SearchBox.TextChanged += SearchBox_TextChanged;
+        SearchBox.PreviewKeyDown += SearchBox_PreviewKeyDown;
+        searchField.ClearButton.Click += (_, _) => CloseSearch();
+        _viewModel.Changed += (_, _) =>
+        {
+            if (IsSearching) ShowResults((ResultsList.SelectedItem as SearchResult)?.Item);
+        };
+    }
+
+    // ---- Search ----
+
+    /// <summary>The search box; it sits in the top bar rather than in this view.</summary>
+    public SearchField SearchField { get; }
+
+    private TextBox SearchBox => SearchField.Box;
+
+    /// <summary>There's something in the search box, so the results need to be visible.</summary>
+    public event EventHandler? Searching;
+
+    /// <summary>Only a narrow strip of icons.</summary>
+    public bool IsCompact
+    {
+        get => _isCompact;
+        set
+        {
+            _isCompact = value;
+            ShowViews();
+        }
+    }
+
+    private bool IsSearching => !string.IsNullOrWhiteSpace(SearchBox.Text);
+
+    /// <summary>Moves to the search box and adds <paramref name="text"/>; with no text, selects what's already there.</summary>
+    public void StartSearch(string text)
+    {
+        SearchBox.Focus();
+        if (text.Length == 0)
+        {
+            SearchBox.SelectAll();
+            return;
+        }
+        SearchBox.Text += text;
+        SearchBox.CaretIndex = SearchBox.Text.Length;
+    }
+
+    /// <summary>Clears and leaves the search box; false if it was empty and not in use.</summary>
+    public bool CloseSearch()
+    {
+        if (SearchBox.Text.Length == 0 && !SearchBox.IsKeyboardFocusWithin) return false;
+        if (SearchBox.IsKeyboardFocusWithin) KeyboardFocus.MoveToWindow(SearchField); // typing then starts a new search
+        SearchBox.Clear();
+        return true;
+    }
+
+    private void ShowResults(LauncherItem? select = null)
+    {
+        var results = _viewModel.Search(SearchBox.Text);
+        ResultsList.ItemsSource = results;
+        ResultsList.SelectedItem = results.FirstOrDefault(r => ReferenceEquals(r.Item, select)) ?? results.FirstOrDefault();
+        if (ResultsList.SelectedItem is { } selected) ResultsList.ScrollIntoView(selected);
+
+        ShowViews();
+    }
+
+    /// <summary>One of: the icon strip, the groups, the search results, or "No matches".</summary>
+    private void ShowViews()
+    {
+        Visibility When(bool condition) => condition ? Visibility.Visible : Visibility.Collapsed;
+        var found = ResultsList.Items.Count > 0;
+        CompactView.Visibility = When(_isCompact);
+        GroupsView.Visibility = When(!_isCompact && !IsSearching);
+        ResultsList.Visibility = When(!_isCompact && IsSearching && found);
+        NoResults.Visibility = When(!_isCompact && IsSearching && !found);
+    }
+
+    private void SearchBox_TextChanged(object sender, TextChangedEventArgs e)
+    {
+        ShowResults();
+        if (IsSearching) Searching?.Invoke(this, EventArgs.Empty);
+    }
+
+    private void SearchBox_PreviewKeyDown(object sender, KeyEventArgs e)
+    {
+        switch (e.Key)
+        {
+            case Key.Down or Key.Up when ResultsList.Items.Count > 0:
+                var index = ResultsList.SelectedIndex + (e.Key == Key.Down ? 1 : -1);
+                ResultsList.SelectedIndex = Math.Clamp(index, 0, ResultsList.Items.Count - 1);
+                ResultsList.ScrollIntoView(ResultsList.SelectedItem);
+                break;
+            case Key.Enter when ResultsList.SelectedItem is SearchResult result:
+                OpenResult(result.Item);
+                break;
+            case Key.Escape:
+                CloseSearch();
+                break;
+            default:
+                return;
+        }
+        e.Handled = true;
+    }
+
+    private void Result_MouseLeftButtonUp(object sender, MouseButtonEventArgs e)
+    {
+        if (ContextOf<LauncherItem>(sender) is { } item) OpenResult(item);
+    }
+
+    private void OpenResult(LauncherItem item)
+    {
+        if (TryLaunch(item, asAdmin: false)) CloseSearch();
+    }
+
+    /// <summary>Clicking away from a text box (a group name, a note) leaves it, so typing then searches.</summary>
+    private void View_PreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+    {
+        if (Keyboard.FocusedElement is not TextBox box || ReferenceEquals(box, SearchBox)) return;
+        for (var node = e.OriginalSource as DependencyObject; node is not null;
+             node = node is Visual ? VisualTreeHelper.GetParent(node) : LogicalTreeHelper.GetParent(node))
+        {
+            if (node is TextBox) return;
+        }
+        KeyboardFocus.MoveToWindow(this);
     }
 
     private static T? ContextOf<T>(object sender) where T : class => (sender as FrameworkElement)?.DataContext as T;
@@ -90,20 +216,24 @@ public partial class LauncherView : UserControl
         if (ContextOf<LauncherItem>(sender) is { } item) _viewModel.RemoveItem(item);
     }
 
-    private void TryLaunch(LauncherItem item, bool asAdmin)
+    /// <summary>False if it couldn't be opened or the user cancelled.</summary>
+    private bool TryLaunch(LauncherItem item, bool asAdmin)
     {
         try
         {
             item.Launch(asAdmin);
+            return true;
         }
         catch (Win32Exception ex) when (ex.NativeErrorCode == ErrorCancelled)
         {
+            return false;
         }
         catch (Exception ex) when (ex is Win32Exception or InvalidOperationException or FileNotFoundException)
         {
             item.Refresh();
             MessageBox.Show(Window.GetWindow(this), $"Couldn't open \"{item.Label}\".\n\n{ex.Message}", "exPlane",
                             MessageBoxButton.OK, MessageBoxImage.Warning);
+            return false;
         }
     }
 
@@ -204,7 +334,7 @@ public partial class LauncherView : UserControl
         var binding = ((TextBox)sender).GetBindingExpression(TextBox.TextProperty);
         if (e.Key == Key.Enter) binding?.UpdateSource();
         else binding?.UpdateTarget();
-        Keyboard.ClearFocus();
+        KeyboardFocus.MoveToWindow(this); // not ClearFocus: then nothing would get the next key press
         e.Handled = true;
     }
 
@@ -279,16 +409,8 @@ public partial class LauncherView : UserControl
 
     private void DeleteGroup_Click(object sender, RoutedEventArgs e)
     {
-        if (ContextOf<LauncherGroup>(sender) is not { } group) return;
-
-        if (!group.IsPortal && !group.IsEmpty)
-        {
-            var answer = MessageBox.Show(Window.GetWindow(this),
-                $"Delete group \"{group.Name}\" and its {group.Items.Count} item(s)?\nThe files themselves are not touched.",
-                "exPlane", MessageBoxButton.YesNo, MessageBoxImage.Question);
-            if (answer != MessageBoxResult.Yes) return;
-        }
-        _viewModel.RemoveGroup(group);
+        // No confirmation: it can be undone, and the files themselves are never touched.
+        if (ContextOf<LauncherGroup>(sender) is { } group) _viewModel.RemoveGroup(group);
     }
 
     private void AddGroup_Click(object sender, RoutedEventArgs e) => _viewModel.AddGroup();

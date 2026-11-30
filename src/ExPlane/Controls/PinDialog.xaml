@@ -10,7 +10,7 @@
         <Style TargetType="PasswordBox">
             <Setter Property="Height" Value="34" />
             <Setter Property="Padding" Value="8,0" />
-            <Setter Property="Background" Value="{StaticResource BgBrush}" />
+            <Setter Property="Background" Value="{StaticResource RaisedBrush}" />
             <Setter Property="Foreground" Value="{StaticResource FgBrush}" />
             <Setter Property="BorderBrush" Value="{StaticResource StrongBorderBrush}" />
             <Setter Property="CaretBrush" Value="{StaticResource FgBrush}" />
@@ -28,7 +28,7 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bd" Property="BorderBrush" Value="#4A4E56" />
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource FgBrush}" />
                             </Trigger>
                             <Trigger Property="IsKeyboardFocused" Value="True">
                                 <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource AccentBrush}" />

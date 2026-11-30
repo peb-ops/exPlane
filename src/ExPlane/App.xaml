@@ -3,34 +3,47 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              ShutdownMode="OnExplicitShutdown">
     <Application.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
+
         <!-- Palette -->
-        <SolidColorBrush x:Key="BgBrush" Color="#17181B" />
-        <SolidColorBrush x:Key="LauncherBgBrush" Color="#1A1B1F" />
-        <SolidColorBrush x:Key="DialogBgBrush" Color="#1C1D21" />
-        <SolidColorBrush x:Key="SurfaceBrush" Color="#1F2125" />
-        <SolidColorBrush x:Key="RaisedBrush" Color="#26292E" />
-        <SolidColorBrush x:Key="HoverBrush" Color="#2C2F35" />
-        <SolidColorBrush x:Key="PressedBrush" Color="#33373E" />
-        <SolidColorBrush x:Key="DividerBrush" Color="#26292E" />
-        <SolidColorBrush x:Key="BorderBrush" Color="#2E3137" />
-        <SolidColorBrush x:Key="StrongBorderBrush" Color="#3A3D44" />
-        <SolidColorBrush x:Key="FgBrush" Color="#ECEDEF" />
-        <SolidColorBrush x:Key="MutedBrush" Color="#A1A6AE" />
-        <SolidColorBrush x:Key="SubtleBrush" Color="#8E939B" />
-        <SolidColorBrush x:Key="AccentBrush" Color="#5AA9FF" />
-        <SolidColorBrush x:Key="AccentHoverBrush" Color="#7BBBFF" />
-        <SolidColorBrush x:Key="AccentSoftBrush" Color="#295AA9FF" />
-        <SolidColorBrush x:Key="AccentFaintBrush" Color="#145AA9FF" />
-        <SolidColorBrush x:Key="OnAccentBrush" Color="#0F1A26" />
-        <SolidColorBrush x:Key="SelectedTileBrush" Color="#22303F" />
-        <SolidColorBrush x:Key="SelectedTileBorderBrush" Color="#3A4A60" />
-        <SolidColorBrush x:Key="ChipBrush" Color="#23262B" />
-        <SolidColorBrush x:Key="ChipFgBrush" Color="#B9BEC6" />
-        <SolidColorBrush x:Key="WarnBrush" Color="#F2C27A" />
-        <SolidColorBrush x:Key="WarnSoftBrush" Color="#3A2F1E" />
-        <SolidColorBrush x:Key="SuccessBrush" Color="#7FD6C2" />
-        <SolidColorBrush x:Key="SuccessSoftBrush" Color="#1F3A36" />
-        <SolidColorBrush x:Key="DangerBrush" Color="#F29FB0" />
+        <SolidColorBrush x:Key="BgBrush" Color="#E6EAF0" />
+        <SolidColorBrush x:Key="LauncherBgBrush" Color="#FBFCFD" />
+        <SolidColorBrush x:Key="DialogBgBrush" Color="#FBFCFD" />
+        <SolidColorBrush x:Key="SurfaceBrush" Color="#EEF1F5" />
+        <SolidColorBrush x:Key="RaisedBrush" Color="#FFFFFF" />
+        <SolidColorBrush x:Key="HoverBrush" Color="#DDE3EA" />
+        <SolidColorBrush x:Key="PressedBrush" Color="#CFD7E0" />
+        <SolidColorBrush x:Key="DividerBrush" Color="#DDE3EA" />
+        <SolidColorBrush x:Key="BorderBrush" Color="#C5CED8" />
+        <SolidColorBrush x:Key="StrongBorderBrush" Color="#74818F" />
+        <SolidColorBrush x:Key="FgBrush" Color="#1B2430" />
+        <SolidColorBrush x:Key="MutedBrush" Color="#3C4856" />
+        <SolidColorBrush x:Key="SubtleBrush" Color="#52606D" />
+        <SolidColorBrush x:Key="AccentBrush" Color="#0B6B62" />
+        <SolidColorBrush x:Key="AccentHoverBrush" Color="#084F48" />
+        <SolidColorBrush x:Key="AccentSoftBrush" Color="#290B6B62" />
+        <SolidColorBrush x:Key="AccentFaintBrush" Color="#140B6B62" />
+        <SolidColorBrush x:Key="OnAccentBrush" Color="#FFFFFF" />
+        <SolidColorBrush x:Key="SelectedTileBrush" Color="#DDEFEC" />
+        <SolidColorBrush x:Key="SelectedTileBorderBrush" Color="#0B6B62" />
+        <SolidColorBrush x:Key="ChipBrush" Color="#EEF1F5" />
+        <SolidColorBrush x:Key="ChipFgBrush" Color="#3C4856" />
+        <SolidColorBrush x:Key="WarnBrush" Color="#7A4B00" />
+        <SolidColorBrush x:Key="WarnSoftBrush" Color="#FFE2A8" />
+        <SolidColorBrush x:Key="SuccessBrush" Color="#084F48" />
+        <SolidColorBrush x:Key="SuccessSoftBrush" Color="#DDEFEC" />
+        <SolidColorBrush x:Key="TileBrush" Color="#EEF1F5" />
+        <SolidColorBrush x:Key="AccentPaleBrush" Color="#DDEFEC" />
+        <SolidColorBrush x:Key="AccentPaleHoverBrush" Color="#C3E3DE" />
+        <SolidColorBrush x:Key="OnWarnSoftBrush" Color="#3D2900" />
+        <!-- The clocks card and the Undo bar -->
+        <SolidColorBrush x:Key="NavyBrush" Color="#17324D" />
+        <SolidColorBrush x:Key="NavyRailBrush" Color="#6C859D" />
+        <SolidColorBrush x:Key="OnNavyBrush" Color="#FFFFFF" />
+        <SolidColorBrush x:Key="OnNavyMutedBrush" Color="#D3DEE9" />
+        <SolidColorBrush x:Key="OnNavyAccentBrush" Color="#9FE0D6" />
+        <SolidColorBrush x:Key="OnNavyWarnBrush" Color="#FFD58A" />
+        <SolidColorBrush x:Key="DangerBrush" Color="#A3213B" />
 
         <FontFamily x:Key="UiFont">Segoe UI Variable Text, Segoe UI</FontFamily>
         <FontFamily x:Key="IconFont">Segoe Fluent Icons, Segoe MDL2 Assets</FontFamily>
@@ -220,7 +233,7 @@
         <Style x:Key="InputStyle" TargetType="TextBox">
             <Setter Property="Height" Value="34" />
             <Setter Property="Padding" Value="8,0" />
-            <Setter Property="Background" Value="{StaticResource BgBrush}" />
+            <Setter Property="Background" Value="{StaticResource RaisedBrush}" />
             <Setter Property="Foreground" Value="{StaticResource FgBrush}" />
             <Setter Property="BorderBrush" Value="{StaticResource StrongBorderBrush}" />
             <Setter Property="CaretBrush" Value="{StaticResource FgBrush}" />
@@ -237,7 +250,7 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bd" Property="BorderBrush" Value="#4A4E56" />
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource FgBrush}" />
                             </Trigger>
                             <Trigger Property="IsKeyboardFocused" Value="True">
                                 <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource AccentBrush}" />
@@ -259,7 +272,7 @@
             <Setter Property="FontWeight" Value="SemiBold" />
             <Style.Triggers>
                 <Trigger Property="IsKeyboardFocused" Value="True">
-                    <Setter Property="Background" Value="{StaticResource RaisedBrush}" />
+                    <Setter Property="Background" Value="{StaticResource AccentPaleBrush}" />
                 </Trigger>
             </Style.Triggers>
         </Style>
@@ -272,7 +285,7 @@
                     <ControlTemplate TargetType="CheckBox">
                         <StackPanel Orientation="Horizontal" Background="Transparent">
                             <Border x:Name="Box" Width="18" Height="18" CornerRadius="4" BorderThickness="1"
-                                    BorderBrush="{StaticResource StrongBorderBrush}" Background="{StaticResource BgBrush}"
+                                    BorderBrush="{StaticResource StrongBorderBrush}" Background="{StaticResource RaisedBrush}"
                                     VerticalAlignment="Center">
                                 <TextBlock x:Name="Mark" Text="&#xE73E;" FontFamily="{StaticResource IconFont}" FontSize="11"
                                            Foreground="{StaticResource OnAccentBrush}" HorizontalAlignment="Center"
@@ -295,7 +308,7 @@
             </Setter>
         </Style>
 
-        <!-- Borderless dark dialog; each dialog puts a controls:DialogTitleBar at the top.
+        <!-- Borderless dialog; each dialog puts a controls:DialogTitleBar at the top.
              WindowStartupLocation is a plain CLR property (not settable from a Style): set it on each dialog. -->
         <Style x:Key="DialogWindowStyle" TargetType="Window">
             <Setter Property="WindowStyle" Value="None" />
@@ -315,7 +328,7 @@
             </Setter>
         </Style>
 
-        <!-- Dark menus (implicit: applies to every ContextMenu) -->
+        <!-- Menus (implicit: applies to every ContextMenu) -->
         <Style TargetType="ContextMenu">
             <Setter Property="OverridesDefaultStyle" Value="True" />
             <Setter Property="HasDropShadow" Value="False" />
@@ -330,7 +343,7 @@
                         <Grid Margin="0,0,10,10">
                             <Border CornerRadius="8" Background="{StaticResource RaisedBrush}">
                                 <Border.Effect>
-                                    <DropShadowEffect BlurRadius="16" ShadowDepth="4" Opacity="0.45" Color="Black" />
+                                    <DropShadowEffect BlurRadius="16" ShadowDepth="4" Opacity="0.2" Color="Black" />
                                 </Border.Effect>
                             </Border>
                             <Border CornerRadius="8" Padding="4" MinWidth="200" BorderThickness="1"
@@ -451,6 +464,8 @@
         </Style>
 
         <Style x:Key="VolumeSliderStyle" TargetType="Slider">
+            <Setter Property="Foreground" Value="{StaticResource AccentBrush}" />
+            <Setter Property="Background" Value="{StaticResource StrongBorderBrush}" />
             <Setter Property="Focusable" Value="False" />
             <Setter Property="IsMoveToPointEnabled" Value="True" />
             <Setter Property="Cursor" Value="Hand" />
@@ -459,11 +474,11 @@
                     <ControlTemplate TargetType="Slider">
                         <Track x:Name="PART_Track" Height="22">
                             <Track.DecreaseRepeatButton>
-                                <RepeatButton Style="{StaticResource SliderRailStyle}" Background="{StaticResource AccentBrush}"
+                                <RepeatButton Style="{StaticResource SliderRailStyle}" Background="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Slider}}"
                                               Command="Slider.DecreaseLarge" />
                             </Track.DecreaseRepeatButton>
                             <Track.IncreaseRepeatButton>
-                                <RepeatButton Style="{StaticResource SliderRailStyle}" Background="{StaticResource StrongBorderBrush}"
+                                <RepeatButton Style="{StaticResource SliderRailStyle}" Background="{Binding Background, RelativeSource={RelativeSource AncestorType=Slider}}"
                                               Command="Slider.IncreaseLarge" />
                             </Track.IncreaseRepeatButton>
                             <Track.Thumb>
@@ -471,11 +486,12 @@
                                     <Thumb.Template>
                                         <ControlTemplate TargetType="Thumb">
                                             <Grid Width="14" Background="Transparent">
-                                                <Ellipse x:Name="Knob" Width="12" Height="12" Fill="{StaticResource FgBrush}" />
+                                                <Ellipse x:Name="Knob" Width="14" Height="14"
+                                                         Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Slider}}" />
                                             </Grid>
                                             <ControlTemplate.Triggers>
                                                 <Trigger Property="IsMouseOver" Value="True">
-                                                    <Setter TargetName="Knob" Property="Fill" Value="{StaticResource AccentHoverBrush}" />
+                                                    <Setter TargetName="Knob" Property="Opacity" Value="0.8" />
                                                 </Trigger>
                                             </ControlTemplate.Triggers>
                                         </ControlTemplate>
@@ -488,7 +504,160 @@
             </Setter>
         </Style>
 
-        <!-- Thin dark vertical scrollbar (horizontal ones keep the default; we don't show any). -->
+        <!-- White panel on the plane -->
+        <Style x:Key="CardStyle" TargetType="Border">
+            <Setter Property="Background" Value="{StaticResource LauncherBgBrush}" />
+            <Setter Property="CornerRadius" Value="12" />
+        </Style>
+
+        <Style x:Key="CardTitleStyle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="16" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+        </Style>
+
+        <!-- Filled button (or toggle) inside a card -->
+        <Style x:Key="SoftButtonStyle" TargetType="ButtonBase">
+            <Setter Property="Height" Value="40" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="{StaticResource AccentHoverBrush}" />
+            <Setter Property="Background" Value="{StaticResource AccentPaleBrush}" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Focusable" Value="False" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ButtonBase">
+                        <Border x:Name="Bd" CornerRadius="8" Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{StaticResource AccentPaleHoverBrush}" />
+                            </Trigger>
+                            <Trigger Property="ToggleButton.IsChecked" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{StaticResource AccentPaleHoverBrush}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Icon (Tag) above its label (Content), for the bottom controls; stays highlighted while a toggle is on -->
+        <Style x:Key="LabeledButtonStyle" TargetType="ButtonBase">
+            <Setter Property="Height" Value="52" />
+            <Setter Property="MinWidth" Value="70" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Foreground" Value="{StaticResource FgBrush}" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Focusable" Value="False" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ButtonBase">
+                        <Border x:Name="Bd" CornerRadius="8" Background="Transparent">
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Text="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}" FontFamily="{StaticResource IconFont}" FontSize="18"
+                                           HorizontalAlignment="Center" Margin="0,0,0,4" />
+                                <ContentPresenter HorizontalAlignment="Center" />
+                            </StackPanel>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{StaticResource PressedBrush}" />
+                            </Trigger>
+                            <Trigger Property="ToggleButton.IsChecked" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{StaticResource AccentPaleHoverBrush}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Summary of a section in a small window; click to open it -->
+        <Style x:Key="SummaryButtonStyle" TargetType="Button">
+            <Setter Property="Height" Value="64" />
+            <Setter Property="Foreground" Value="{StaticResource FgBrush}" />
+            <Setter Property="Background" Value="{StaticResource LauncherBgBrush}" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Focusable" Value="False" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" CornerRadius="12" Padding="10,0" Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="2">
+                            <ContentPresenter VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Opacity" Value="0.88" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Small text button inside bars and strips (Undo, Snooze) -->
+        <Style x:Key="LinkButtonStyle" TargetType="Button">
+            <Setter Property="Height" Value="26" />
+            <Setter Property="Padding" Value="8,0" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="{StaticResource AccentBrush}" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Focusable" Value="False" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" CornerRadius="5" Background="Transparent" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{StaticResource AccentSoftBrush}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Borderless list with rounded rows; the item template supplies the row padding. -->
+        <Style x:Key="PlainListItemStyle" TargetType="ListBoxItem">
+            <Setter Property="Foreground" Value="{StaticResource FgBrush}" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListBoxItem">
+                        <Border x:Name="Bd" CornerRadius="5" Background="Transparent">
+                            <ContentPresenter />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{StaticResource HoverBrush}" />
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{StaticResource AccentSoftBrush}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="PlainListStyle" TargetType="ListBox">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Foreground" Value="{StaticResource FgBrush}" />
+            <Setter Property="ItemContainerStyle" Value="{StaticResource PlainListItemStyle}" />
+            <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled" />
+        </Style>
+
+        <!-- Thin vertical scrollbar (horizontal ones keep the default; we don't show any). -->
         <Style TargetType="ScrollBar">
             <Style.Triggers>
                 <Trigger Property="Orientation" Value="Vertical">
@@ -511,7 +680,7 @@
                                                     <Border x:Name="ThumbBd" CornerRadius="3" Background="{StaticResource StrongBorderBrush}" />
                                                     <ControlTemplate.Triggers>
                                                         <Trigger Property="IsMouseOver" Value="True">
-                                                            <Setter TargetName="ThumbBd" Property="Background" Value="#555A63" />
+                                                            <Setter TargetName="ThumbBd" Property="Background" Value="{StaticResource SubtleBrush}" />
                                                         </Trigger>
                                                     </ControlTemplate.Triggers>
                                                 </ControlTemplate>
